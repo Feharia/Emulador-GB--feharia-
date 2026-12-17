@@ -71,13 +71,15 @@ impl Header {
             return Err(HeaderError::TooShort { len: rom.len() });
         }
 
+        // Pan Docs, "0143 — CGB flag": bit 7 ligado indica suporte a CGB; 0xC0 é só CGB.
         let cgb = match rom[0x143] {
             0xC0 => CgbSupport::Only,
             b if b & 0x80 != 0 => CgbSupport::Enhanced,
             _ => CgbSupport::None,
         };
 
-        // Com suporte a CGB, 0x143 é a flag e não faz parte do título.
+        // Pan Docs, "0134-0143 — Title": com flag CGB o título vai até 0x142.
+        // Divergência registrada em docs/decisoes.md (item 3).
         let title_end = if cgb == CgbSupport::None {
             0x144
         } else {
@@ -95,6 +97,7 @@ impl Header {
             })
             .collect();
 
+        // Pan Docs, "0147 — Cartridge type". Os não suportados estão em docs/decisoes.md (itens 4 e 5).
         let kind = rom[0x147];
         let mbc = match kind {
             0x00 | 0x08 | 0x09 => Mbc::None,
@@ -107,12 +110,14 @@ impl Header {
         let has_battery = matches!(kind, 0x03 | 0x06 | 0x09 | 0x0F | 0x10 | 0x13 | 0x1B | 0x1E);
         let has_rtc = matches!(kind, 0x0F | 0x10);
 
+        // Pan Docs, "0148 — ROM size": 32 KiB × (1 << código), ou seja, 2 << código bancos de 16 KiB.
         let rom_code = rom[0x148];
         if rom_code > 8 {
             return Err(HeaderError::InvalidRomSize(rom_code));
         }
         let rom_banks = 2usize << rom_code;
 
+        // Pan Docs, "0149 — RAM size". O código 0x01 está em docs/decisoes.md (item 2).
         let ram_code = rom[0x149];
         let ram_bytes = match ram_code {
             0 => 0,
@@ -123,7 +128,7 @@ impl Header {
             5 => 65536,
             _ => return Err(HeaderError::InvalidRamSize(ram_code)),
         };
-        // A RAM do MBC2 fica dentro do próprio chip: 512 x 4 bits.
+        // Pan Docs, "0149 — RAM size": a RAM do MBC2 fica dentro do próprio chip, 512 x 4 bits.
         let ram_bytes = if mbc == Mbc::Mbc2 { 512 } else { ram_bytes };
 
         let expected = rom_banks * 16384;
@@ -134,6 +139,7 @@ impl Header {
             });
         }
 
+        // Pan Docs, "014D — Header checksum". Checksum errado não impede abrir (docs/decisoes.md, item 1).
         let sum = rom[0x134..=0x14C]
             .iter()
             .fold(0u8, |x, &b| x.wrapping_sub(b).wrapping_sub(1));
