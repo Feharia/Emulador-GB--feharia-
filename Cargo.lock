@@ -410,6 +410,7 @@ dependencies = [
  "gba-core",
  "irondash_engine_context",
  "irondash_texture",
+ "ndk-context",
  "rtrb",
 ]
 
