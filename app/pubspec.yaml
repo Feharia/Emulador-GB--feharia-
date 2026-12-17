@@ -38,6 +38,7 @@ dependencies:
   engine:
     path: rust_builder
   flutter_rust_bridge: 2.13.0
+  irondash_engine_context: 0.5.5
 
 dev_dependencies:
   flutter_test:
@@ -93,3 +94,8 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+dependency_overrides:
+  # Remendo do build Android; ver third_party/irondash_engine_context/LEIA-ME-PROTOTIPO.md
+  irondash_engine_context:
+    path: ../third_party/irondash_engine_context
