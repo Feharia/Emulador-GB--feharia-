@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:app/prototype_page.dart';
 import 'package:app/src/rust/api/rom.dart';
 import 'package:app/src/rust/frb_generated.dart';
 
@@ -27,19 +28,29 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Emulador', style: TextStyle(fontSize: 32)),
-              FutureBuilder<String>(
-                future: romTitle(bytes: syntheticRom(), extension_: 'gb'),
-                builder: (context, snap) => Text(
-                  snap.hasError ? 'Erro: ${snap.error}' : (snap.data ?? '...'),
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Emulador', style: TextStyle(fontSize: 32)),
+                FutureBuilder<String>(
+                  future: romTitle(bytes: syntheticRom(), extension_: 'gb'),
+                  builder: (context, snap) => Text(
+                    snap.hasError
+                        ? 'Erro: ${snap.error}'
+                        : (snap.data ?? '...'),
+                  ),
                 ),
-              ),
-            ],
+                ElevatedButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const PrototypePage()),
+                  ),
+                  child: const Text('Protótipo da fase 1'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

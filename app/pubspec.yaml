@@ -38,6 +38,7 @@ dependencies:
   engine:
     path: rust_builder
   flutter_rust_bridge: 2.13.0
+  irondash_engine_context: 0.5.0
 
 dev_dependencies:
   flutter_test:

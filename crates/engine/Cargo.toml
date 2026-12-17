@@ -10,6 +10,8 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 flutter_rust_bridge = "=2.13.0"
 gb-core = { path = "../gb-core" }
 gba-core = { path = "../gba-core" }
+irondash_engine_context = "0.5.0"
+irondash_texture = "0.5.0"
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
