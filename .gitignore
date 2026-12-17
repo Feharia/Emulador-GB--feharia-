@@ -6,3 +6,4 @@ tests/externos/
 *.gba
 *.sav
 /ROMs/
+graphify-out/
