@@ -325,6 +325,9 @@ impl SseDecode for crate::api::prototype::PrototypeStats {
         let mut var_gapsOver20Ms = <u32>::sse_decode(deserializer);
         let mut var_steadyUnderruns = <u64>::sse_decode(deserializer);
         let mut var_steadyMinQueue = <u32>::sse_decode(deserializer);
+        let mut var_maxVideoGapUs = <u64>::sse_decode(deserializer);
+        let mut var_videoGapsOver25Ms = <u32>::sse_decode(deserializer);
+        let mut var_videoGapsUnder5Ms = <u32>::sse_decode(deserializer);
         let mut var_xruns = <u32>::sse_decode(deserializer);
         let mut var_otherStreamErrors = <u32>::sse_decode(deserializer);
         let mut var_gapsOver40Ms = <u32>::sse_decode(deserializer);
@@ -341,6 +344,9 @@ impl SseDecode for crate::api::prototype::PrototypeStats {
             gaps_over_20ms: var_gapsOver20Ms,
             steady_underruns: var_steadyUnderruns,
             steady_min_queue: var_steadyMinQueue,
+            max_video_gap_us: var_maxVideoGapUs,
+            video_gaps_over_25ms: var_videoGapsOver25Ms,
+            video_gaps_under_5ms: var_videoGapsUnder5Ms,
             xruns: var_xruns,
             other_stream_errors: var_otherStreamErrors,
             gaps_over_40ms: var_gapsOver40Ms,
@@ -435,6 +441,9 @@ impl flutter_rust_bridge::IntoDart for crate::api::prototype::PrototypeStats {
             self.gaps_over_20ms.into_into_dart().into_dart(),
             self.steady_underruns.into_into_dart().into_dart(),
             self.steady_min_queue.into_into_dart().into_dart(),
+            self.max_video_gap_us.into_into_dart().into_dart(),
+            self.video_gaps_over_25ms.into_into_dart().into_dart(),
+            self.video_gaps_under_5ms.into_into_dart().into_dart(),
             self.xruns.into_into_dart().into_dart(),
             self.other_stream_errors.into_into_dart().into_dart(),
             self.gaps_over_40ms.into_into_dart().into_dart(),
@@ -500,6 +509,9 @@ impl SseEncode for crate::api::prototype::PrototypeStats {
         <u32>::sse_encode(self.gaps_over_20ms, serializer);
         <u64>::sse_encode(self.steady_underruns, serializer);
         <u32>::sse_encode(self.steady_min_queue, serializer);
+        <u64>::sse_encode(self.max_video_gap_us, serializer);
+        <u32>::sse_encode(self.video_gaps_over_25ms, serializer);
+        <u32>::sse_encode(self.video_gaps_under_5ms, serializer);
         <u32>::sse_encode(self.xruns, serializer);
         <u32>::sse_encode(self.other_stream_errors, serializer);
         <u32>::sse_encode(self.gaps_over_40ms, serializer);

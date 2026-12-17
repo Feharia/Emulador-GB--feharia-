@@ -27,6 +27,10 @@ pub struct Shared {
     /// Depois de ~5 s de execução: separa a partida do regime.
     pub steady_underruns: AtomicU64,
     pub steady_min_queue: AtomicU32,
+    /// Intervalo entre quadros de vídeo entregues (depois de ~5 s): é o que o olho vê como trava.
+    pub max_video_gap_us: AtomicU64,
+    pub video_gaps_over_25ms: AtomicU32,
+    pub video_gaps_under_5ms: AtomicU32,
     pub xruns: AtomicU32,
     pub other_stream_errors: AtomicU32,
     pub gaps_over_40ms: AtomicU32,
@@ -67,8 +71,20 @@ pub fn start(engine_handle: i64) -> Result<i64, String> {
 }
 
 /// Um quadro: imagem e, se houver som aberto, as amostras dele.
-fn emit(video: &video::VideoOutput, s: &Shared, frame: &mut u64) {
+fn emit(video: &video::VideoOutput, s: &Shared, frame: &mut u64, last_emit: &mut Instant) {
     let t0 = Instant::now();
+    if *frame >= 300 {
+        let gap = t0.duration_since(*last_emit).as_micros() as u64;
+        s.max_video_gap_us.fetch_max(gap, Relaxed);
+        if gap > 25_000 {
+            s.video_gaps_over_25ms.fetch_add(1, Relaxed);
+        }
+        // Dois quadros quase juntos: o Flutter só exibe o último.
+        if gap < 5_000 {
+            s.video_gaps_under_5ms.fetch_add(1, Relaxed);
+        }
+    }
+    *last_emit = t0;
     video.push(pattern::render(*frame, s.pressed.load(Relaxed)));
     *frame += 1;
     s.frames.store(*frame, Relaxed);
@@ -78,6 +94,11 @@ fn emit(video: &video::VideoOutput, s: &Shared, frame: &mut u64) {
 
 /// O som dita o ritmo. Sem saída de som, o temporizador mantém a imagem e tenta reabrir a cada segundo.
 fn run(video: video::VideoOutput, s: Arc<Shared>) {
+    #[cfg(target_os = "android")]
+    // SAFETY: `setpriority` só muda a prioridade da thread que chama; falhar é inofensivo.
+    unsafe {
+        libc::setpriority(libc::PRIO_PROCESS as _, 0, -16);
+    }
     let retry = Duration::from_secs(1);
     let mut audio: Option<audio::AudioOutput> = None;
     let mut next_retry = Instant::now();
@@ -86,6 +107,7 @@ fn run(video: video::VideoOutput, s: Arc<Shared>) {
     let mut buf: Vec<f32> = Vec::new();
     let mut deadline = Instant::now();
     let mut last_pass = Instant::now();
+    let mut last_emit = Instant::now();
     s.min_queue_in_callback.store(u32::MAX, Relaxed);
     s.steady_min_queue.store(u32::MAX, Relaxed);
 
@@ -122,14 +144,22 @@ fn run(video: video::VideoOutput, s: Arc<Shared>) {
         }
 
         if let Some(a) = audio.as_mut() {
+            let target = target_frames * a.frame_len();
+            if a.is_playing() {
+                // Temporizador no ritmo do GBA. O nível da fila só ajusta o período em até 0,5%
+                // (design, seção 5: "a taxa varia de leve"), em vez de disparar quadros em rajadas.
+                let now = Instant::now();
+                if deadline > now {
+                    std::thread::sleep(deadline - now);
+                } else if now - deadline > Duration::from_millis(100) {
+                    deadline = now;
+                }
+                let error = (a.queued() as f64 - target as f64) / target as f64;
+                let factor = 1.0 + 0.005 * error.clamp(-1.0, 1.0);
+                deadline += Duration::from_nanos((FRAME_NANOS as f64 * factor) as u64);
+            }
             let queued = a.queued();
             s.queued_samples.store(queued as u32, Relaxed);
-            // Menos que o alvo (3 quadros, ~50 ms, no plano) na fila: gera mais um. Senão, dorme 1 ms.
-            if queued >= target_frames * a.frame_len() {
-                a.play();
-                std::thread::sleep(Duration::from_millis(1));
-                continue;
-            }
             buf.resize(clock.next_frame_samples() * 2, 0.0);
             let hz = if s.pressed.load(Relaxed) {
                 880.0
@@ -138,7 +168,12 @@ fn run(video: video::VideoOutput, s: Arc<Shared>) {
             };
             audio::tone(&mut phase, a.rate, hz, &mut buf);
             a.push(&buf);
-            emit(&video, &s, &mut frame);
+            emit(&video, &s, &mut frame, &mut last_emit);
+            // Antes de tocar, enche a fila até o alvo sem esperar.
+            if !a.is_playing() && a.queued() >= target {
+                a.play();
+                deadline = Instant::now();
+            }
         } else {
             let now = Instant::now();
             if deadline > now {
@@ -147,7 +182,7 @@ fn run(video: video::VideoOutput, s: Arc<Shared>) {
                 deadline = now;
             }
             deadline += Duration::from_nanos(FRAME_NANOS);
-            emit(&video, &s, &mut frame);
+            emit(&video, &s, &mut frame, &mut last_emit);
         }
     }
 }

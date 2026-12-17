@@ -84,7 +84,8 @@ class _PrototypePageState extends State<PrototypePage>
                 '\n'
                 'regime: underruns ${s.steadyUnderruns}, fila mín ${s.steadyMinQueue}'
                 '\n'
-                'xruns ${s.xruns}, outros erros ${s.otherStreamErrors}',
+                'xruns ${s.xruns}, outros erros ${s.otherStreamErrors}\n'
+                'vídeo: maior intervalo ${s.maxVideoGapUs} µs, >25 ms: ${s.videoGapsOver25Ms}, <5 ms: ${s.videoGapsUnder5Ms}',
               ),
             ),
           if (_error != null)

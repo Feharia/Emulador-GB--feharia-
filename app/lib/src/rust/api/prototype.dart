@@ -41,6 +41,9 @@ class PrototypeStats {
 
   /// 0 se ainda não houve regime.
   final int steadyMinQueue;
+  final BigInt maxVideoGapUs;
+  final int videoGapsOver25Ms;
+  final int videoGapsUnder5Ms;
   final int xruns;
   final int otherStreamErrors;
   final int gapsOver40Ms;
@@ -58,6 +61,9 @@ class PrototypeStats {
     required this.gapsOver20Ms,
     required this.steadyUnderruns,
     required this.steadyMinQueue,
+    required this.maxVideoGapUs,
+    required this.videoGapsOver25Ms,
+    required this.videoGapsUnder5Ms,
     required this.xruns,
     required this.otherStreamErrors,
     required this.gapsOver40Ms,
@@ -77,6 +83,9 @@ class PrototypeStats {
       gapsOver20Ms.hashCode ^
       steadyUnderruns.hashCode ^
       steadyMinQueue.hashCode ^
+      maxVideoGapUs.hashCode ^
+      videoGapsOver25Ms.hashCode ^
+      videoGapsUnder5Ms.hashCode ^
       xruns.hashCode ^
       otherStreamErrors.hashCode ^
       gapsOver40Ms.hashCode ^
@@ -98,6 +107,9 @@ class PrototypeStats {
           gapsOver20Ms == other.gapsOver20Ms &&
           steadyUnderruns == other.steadyUnderruns &&
           steadyMinQueue == other.steadyMinQueue &&
+          maxVideoGapUs == other.maxVideoGapUs &&
+          videoGapsOver25Ms == other.videoGapsOver25Ms &&
+          videoGapsUnder5Ms == other.videoGapsUnder5Ms &&
           xruns == other.xruns &&
           otherStreamErrors == other.otherStreamErrors &&
           gapsOver40Ms == other.gapsOver40Ms &&

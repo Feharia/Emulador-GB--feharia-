@@ -11,7 +11,7 @@ void main() {
   setUpAll(() async => await RustLib.init());
 
   testWidgets('compara alvos de fila', (tester) async {
-    for (final alvo in [3, 6, 10]) {
+    for (final alvo in [6, 10, 16]) {
       prototypeSetTargetFrames(frames: alvo);
       await tester.pumpWidget(const SizedBox());
       await tester.runAsync(() => Future.delayed(const Duration(seconds: 1)));
@@ -26,7 +26,8 @@ void main() {
         'DIAG alvo=$alvo quadros=${s.frames} '
         'REGIME underruns=${s.steadyUnderruns} filaMin=${s.steadyMinQueue} '
         'maxIntervaloProdutor=${s.maxProducerGapUs}us >20ms=${s.gapsOver20Ms} >40ms=${s.gapsOver40Ms} '
-        'xruns=${s.xruns} outrosErros=${s.otherStreamErrors} maxBuffer=${s.maxCallbackFrames}',
+        'xruns=${s.xruns} outrosErros=${s.otherStreamErrors} maxBuffer=${s.maxCallbackFrames} '
+        'VIDEO: maxIntervalo=${s.maxVideoGapUs}us >25ms=${s.videoGapsOver25Ms} <5ms=${s.videoGapsUnder5Ms}',
       );
     }
   });

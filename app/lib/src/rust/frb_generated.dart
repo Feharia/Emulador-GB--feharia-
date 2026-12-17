@@ -339,8 +339,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PrototypeStats dco_decode_prototype_stats(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 15)
-      throw Exception('unexpected arr length: expect 15 but see ${arr.length}');
+    if (arr.length != 18)
+      throw Exception('unexpected arr length: expect 18 but see ${arr.length}');
     return PrototypeStats(
       frames: dco_decode_u_64(arr[0]),
       underruns: dco_decode_u_64(arr[1]),
@@ -352,11 +352,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       gapsOver20Ms: dco_decode_u_32(arr[7]),
       steadyUnderruns: dco_decode_u_64(arr[8]),
       steadyMinQueue: dco_decode_u_32(arr[9]),
-      xruns: dco_decode_u_32(arr[10]),
-      otherStreamErrors: dco_decode_u_32(arr[11]),
-      gapsOver40Ms: dco_decode_u_32(arr[12]),
-      sampleRate: dco_decode_u_32(arr[13]),
-      channels: dco_decode_u_32(arr[14]),
+      maxVideoGapUs: dco_decode_u_64(arr[10]),
+      videoGapsOver25Ms: dco_decode_u_32(arr[11]),
+      videoGapsUnder5Ms: dco_decode_u_32(arr[12]),
+      xruns: dco_decode_u_32(arr[13]),
+      otherStreamErrors: dco_decode_u_32(arr[14]),
+      gapsOver40Ms: dco_decode_u_32(arr[15]),
+      sampleRate: dco_decode_u_32(arr[16]),
+      channels: dco_decode_u_32(arr[17]),
     );
   }
 
@@ -430,6 +433,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_gapsOver20Ms = sse_decode_u_32(deserializer);
     var var_steadyUnderruns = sse_decode_u_64(deserializer);
     var var_steadyMinQueue = sse_decode_u_32(deserializer);
+    var var_maxVideoGapUs = sse_decode_u_64(deserializer);
+    var var_videoGapsOver25Ms = sse_decode_u_32(deserializer);
+    var var_videoGapsUnder5Ms = sse_decode_u_32(deserializer);
     var var_xruns = sse_decode_u_32(deserializer);
     var var_otherStreamErrors = sse_decode_u_32(deserializer);
     var var_gapsOver40Ms = sse_decode_u_32(deserializer);
@@ -446,6 +452,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       gapsOver20Ms: var_gapsOver20Ms,
       steadyUnderruns: var_steadyUnderruns,
       steadyMinQueue: var_steadyMinQueue,
+      maxVideoGapUs: var_maxVideoGapUs,
+      videoGapsOver25Ms: var_videoGapsOver25Ms,
+      videoGapsUnder5Ms: var_videoGapsUnder5Ms,
       xruns: var_xruns,
       otherStreamErrors: var_otherStreamErrors,
       gapsOver40Ms: var_gapsOver40Ms,
@@ -539,6 +548,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_32(self.gapsOver20Ms, serializer);
     sse_encode_u_64(self.steadyUnderruns, serializer);
     sse_encode_u_32(self.steadyMinQueue, serializer);
+    sse_encode_u_64(self.maxVideoGapUs, serializer);
+    sse_encode_u_32(self.videoGapsOver25Ms, serializer);
+    sse_encode_u_32(self.videoGapsUnder5Ms, serializer);
     sse_encode_u_32(self.xruns, serializer);
     sse_encode_u_32(self.otherStreamErrors, serializer);
     sse_encode_u_32(self.gapsOver40Ms, serializer);
