@@ -1,5 +1,6 @@
 //! Protótipo descartável da fase 1: imagem, som e toque. Não vai para a `main`.
 
+pub mod audio;
 pub mod clock;
 pub mod pattern;
 pub mod video;
@@ -15,7 +16,7 @@ pub struct Shared {
     pub pressed: AtomicBool,
     pub stop: AtomicBool,
     pub frames: AtomicU64,
-    pub underruns: AtomicU64,
+    pub underruns: Arc<AtomicU64>,
     pub worst_frame_us: AtomicU64,
     pub queued_samples: AtomicU32,
 }
@@ -39,26 +40,79 @@ pub fn start(engine_handle: i64) -> Result<i64, String> {
     let id = video.texture_id;
     let shared = Arc::new(Shared::default());
     let s = shared.clone();
-    let thread = std::thread::spawn(move || {
-        let mut deadline = Instant::now();
-        let mut frame = 0u64;
-        while !s.stop.load(Relaxed) {
-            let t0 = Instant::now();
-            video.push(pattern::render(frame, s.pressed.load(Relaxed)));
-            frame += 1;
-            s.frames.store(frame, Relaxed);
-            s.worst_frame_us
-                .fetch_max(t0.elapsed().as_micros() as u64, Relaxed);
-            // Temporizador: o som assumirá o ritmo na tarefa 6.
-            deadline += Duration::from_nanos(FRAME_NANOS);
-            std::thread::sleep(deadline.saturating_duration_since(Instant::now()));
-        }
-    });
+    let thread = std::thread::spawn(move || run(video, s));
     *slot = Some(Running {
         shared,
         thread: Some(thread),
     });
     Ok(id)
+}
+
+/// Um quadro: imagem e, se houver som aberto, as amostras dele.
+fn emit(video: &video::VideoOutput, s: &Shared, frame: &mut u64) {
+    let t0 = Instant::now();
+    video.push(pattern::render(*frame, s.pressed.load(Relaxed)));
+    *frame += 1;
+    s.frames.store(*frame, Relaxed);
+    s.worst_frame_us
+        .fetch_max(t0.elapsed().as_micros() as u64, Relaxed);
+}
+
+/// O som dita o ritmo. Sem saída de som, o temporizador mantém a imagem e tenta reabrir a cada segundo.
+fn run(video: video::VideoOutput, s: Arc<Shared>) {
+    let retry = Duration::from_secs(1);
+    let mut audio: Option<audio::AudioOutput> = None;
+    let mut next_retry = Instant::now();
+    let mut clock = clock::SampleClock::new(48_000);
+    let (mut phase, mut frame) = (0.0f32, 0u64);
+    let mut buf: Vec<f32> = Vec::new();
+    let mut deadline = Instant::now();
+
+    while !s.stop.load(Relaxed) {
+        if audio.as_ref().is_some_and(|a| a.lost()) {
+            audio = None;
+            next_retry = Instant::now() + retry;
+            s.queued_samples.store(0, Relaxed);
+        }
+        if audio.is_none() && Instant::now() >= next_retry {
+            match audio::AudioOutput::open(s.underruns.clone()) {
+                Ok(a) => {
+                    clock = clock::SampleClock::new(a.rate);
+                    audio = Some(a);
+                }
+                Err(_) => next_retry = Instant::now() + retry,
+            }
+        }
+
+        if let Some(a) = audio.as_mut() {
+            let queued = a.queued();
+            s.queued_samples.store(queued as u32, Relaxed);
+            // Menos de 3 quadros de áudio (~50 ms) na fila: gera mais um. Senão, dorme 1 ms.
+            if queued >= 3 * a.frame_len() {
+                a.play();
+                std::thread::sleep(Duration::from_millis(1));
+                continue;
+            }
+            buf.resize(clock.next_frame_samples() * 2, 0.0);
+            let hz = if s.pressed.load(Relaxed) {
+                880.0
+            } else {
+                440.0
+            };
+            audio::tone(&mut phase, a.rate, hz, &mut buf);
+            a.push(&buf);
+            emit(&video, &s, &mut frame);
+        } else {
+            let now = Instant::now();
+            if deadline > now {
+                std::thread::sleep(deadline - now);
+            } else if now - deadline > Duration::from_millis(100) {
+                deadline = now;
+            }
+            deadline += Duration::from_nanos(FRAME_NANOS);
+            emit(&video, &s, &mut frame);
+        }
+    }
 }
 
 pub fn with_shared<T>(f: impl FnOnce(&Shared) -> T) -> Option<T> {

@@ -24,6 +24,7 @@ void main() {
     );
     expect(find.byType(Texture), findsOneWidget);
 
+    final u0 = prototypeStats().underruns;
     final f0 = prototypeStats().frames;
     final t0 = DateTime.now();
     await tester.runAsync(() => Future.delayed(const Duration(seconds: 5)));
@@ -34,5 +35,10 @@ void main() {
     // ignore: avoid_print
     print('fps medido: $fps');
     expect(fps, inInclusiveRange(59.0, 60.5));
+    final end = prototypeStats();
+    // ignore: avoid_print
+    print('underruns: ${end.underruns} (no início da medida: $u0), fila: ${end.queuedSamples}');
+    expect(end.underruns, u0, reason: 'o som não pode falhar depois do início');
+    expect(end.queuedSamples, greaterThan(0), reason: 'sem som aberto a fila fica vazia');
   });
 }

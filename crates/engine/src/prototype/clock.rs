@@ -1,6 +1,7 @@
 //! Relógio de amostras: quantas amostras de áudio cabem em cada quadro.
 
 /// Um quadro do GBA tem 280_896 ciclos a 16_777_216 Hz (~59,7275 quadros por segundo).
+/// GBATEK, "LCD Dimensions and Timings": 1232 ciclos por linha, 228 linhas.
 const CYCLES_PER_FRAME: u64 = 280_896;
 const CPU_HZ: u64 = 16_777_216;
 

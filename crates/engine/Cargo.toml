@@ -7,11 +7,13 @@ edition.workspace = true
 crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
+cpal = "0.18.2"
 flutter_rust_bridge = "=2.13.0"
 gb-core = { path = "../gb-core" }
 gba-core = { path = "../gba-core" }
 irondash_engine_context = "0.5.0"
 irondash_texture = "0.5.0"
+rtrb = "0.3.6"
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
