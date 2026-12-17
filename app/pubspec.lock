@@ -153,11 +153,10 @@ packages:
   irondash_engine_context:
     dependency: "direct main"
     description:
-      name: irondash_engine_context
-      sha256: "8b8c58f2b6414b0db739b329ca08baf3b66d4fcfc3c315525ddac61639addb90"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.5.0"
+      path: "../third_party/irondash_engine_context"
+      relative: true
+    source: path
+    version: "0.5.5"
   leak_tracker:
     dependency: transitive
     description:
