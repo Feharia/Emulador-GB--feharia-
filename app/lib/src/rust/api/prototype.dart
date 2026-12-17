@@ -19,6 +19,10 @@ void prototypeSetPressed({required bool pressed}) =>
 PrototypeStats prototypeStats() =>
     RustLib.instance.api.crateApiPrototypePrototypeStats();
 
+/// Só vale para a próxima partida. O plano usa 3.
+void prototypeSetTargetFrames({required int frames}) => RustLib.instance.api
+    .crateApiPrototypePrototypeSetTargetFrames(frames: frames);
+
 Future<void> prototypeStop() =>
     RustLib.instance.api.crateApiPrototypePrototypeStop();
 
@@ -27,12 +31,38 @@ class PrototypeStats {
   final BigInt underruns;
   final BigInt worstFrameUs;
   final int queuedSamples;
+  final int maxCallbackFrames;
+
+  /// 0 se o callback ainda não rodou.
+  final int minQueueInCallback;
+  final BigInt maxProducerGapUs;
+  final int gapsOver20Ms;
+  final BigInt steadyUnderruns;
+
+  /// 0 se ainda não houve regime.
+  final int steadyMinQueue;
+  final int xruns;
+  final int otherStreamErrors;
+  final int gapsOver40Ms;
+  final int sampleRate;
+  final int channels;
 
   const PrototypeStats({
     required this.frames,
     required this.underruns,
     required this.worstFrameUs,
     required this.queuedSamples,
+    required this.maxCallbackFrames,
+    required this.minQueueInCallback,
+    required this.maxProducerGapUs,
+    required this.gapsOver20Ms,
+    required this.steadyUnderruns,
+    required this.steadyMinQueue,
+    required this.xruns,
+    required this.otherStreamErrors,
+    required this.gapsOver40Ms,
+    required this.sampleRate,
+    required this.channels,
   });
 
   @override
@@ -40,7 +70,18 @@ class PrototypeStats {
       frames.hashCode ^
       underruns.hashCode ^
       worstFrameUs.hashCode ^
-      queuedSamples.hashCode;
+      queuedSamples.hashCode ^
+      maxCallbackFrames.hashCode ^
+      minQueueInCallback.hashCode ^
+      maxProducerGapUs.hashCode ^
+      gapsOver20Ms.hashCode ^
+      steadyUnderruns.hashCode ^
+      steadyMinQueue.hashCode ^
+      xruns.hashCode ^
+      otherStreamErrors.hashCode ^
+      gapsOver40Ms.hashCode ^
+      sampleRate.hashCode ^
+      channels.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -50,5 +91,16 @@ class PrototypeStats {
           frames == other.frames &&
           underruns == other.underruns &&
           worstFrameUs == other.worstFrameUs &&
-          queuedSamples == other.queuedSamples;
+          queuedSamples == other.queuedSamples &&
+          maxCallbackFrames == other.maxCallbackFrames &&
+          minQueueInCallback == other.minQueueInCallback &&
+          maxProducerGapUs == other.maxProducerGapUs &&
+          gapsOver20Ms == other.gapsOver20Ms &&
+          steadyUnderruns == other.steadyUnderruns &&
+          steadyMinQueue == other.steadyMinQueue &&
+          xruns == other.xruns &&
+          otherStreamErrors == other.otherStreamErrors &&
+          gapsOver40Ms == other.gapsOver40Ms &&
+          sampleRate == other.sampleRate &&
+          channels == other.channels;
 }

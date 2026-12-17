@@ -75,7 +75,16 @@ class _PrototypePageState extends State<PrototypePage>
                 'quadros: ${s.frames}\n'
                 'sub-execuções de áudio: ${s.underruns}\n'
                 'pior quadro: ${s.worstFrameUs} µs\n'
-                'amostras na fila: ${s.queuedSamples}',
+                'amostras na fila: ${s.queuedSamples}\n'
+                'taxa/canais: ${s.sampleRate} Hz / ${s.channels}\n'
+                'maior buffer do callback: ${s.maxCallbackFrames}\n'
+                'fila mínima no callback: ${s.minQueueInCallback}\n'
+                'maior intervalo do produtor: ${s.maxProducerGapUs} µs\n'
+                'intervalos >20 ms / >40 ms: ${s.gapsOver20Ms} / ${s.gapsOver40Ms}'
+                '\n'
+                'regime: underruns ${s.steadyUnderruns}, fila mín ${s.steadyMinQueue}'
+                '\n'
+                'xruns ${s.xruns}, outros erros ${s.otherStreamErrors}',
               ),
             ),
           if (_error != null)

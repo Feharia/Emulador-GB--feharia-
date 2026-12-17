@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -432056453;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1766675729;
 
 // Section: executor
 
@@ -107,6 +107,38 @@ fn wire__crate__api__prototype__prototype_set_pressed_impl(
             transform_result_sse::<_, ()>((move || {
                 let output_ok = Ok::<_, ()>({
                     crate::api::prototype::prototype_set_pressed(api_pressed);
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__prototype__prototype_set_target_frames_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "prototype_set_target_frames",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_frames = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>({
+                    crate::api::prototype::prototype_set_target_frames(api_frames);
                 })?;
                 std::result::Result::Ok(output_ok)
             })())
@@ -287,11 +319,33 @@ impl SseDecode for crate::api::prototype::PrototypeStats {
         let mut var_underruns = <u64>::sse_decode(deserializer);
         let mut var_worstFrameUs = <u64>::sse_decode(deserializer);
         let mut var_queuedSamples = <u32>::sse_decode(deserializer);
+        let mut var_maxCallbackFrames = <u32>::sse_decode(deserializer);
+        let mut var_minQueueInCallback = <u32>::sse_decode(deserializer);
+        let mut var_maxProducerGapUs = <u64>::sse_decode(deserializer);
+        let mut var_gapsOver20Ms = <u32>::sse_decode(deserializer);
+        let mut var_steadyUnderruns = <u64>::sse_decode(deserializer);
+        let mut var_steadyMinQueue = <u32>::sse_decode(deserializer);
+        let mut var_xruns = <u32>::sse_decode(deserializer);
+        let mut var_otherStreamErrors = <u32>::sse_decode(deserializer);
+        let mut var_gapsOver40Ms = <u32>::sse_decode(deserializer);
+        let mut var_sampleRate = <u32>::sse_decode(deserializer);
+        let mut var_channels = <u32>::sse_decode(deserializer);
         return crate::api::prototype::PrototypeStats {
             frames: var_frames,
             underruns: var_underruns,
             worst_frame_us: var_worstFrameUs,
             queued_samples: var_queuedSamples,
+            max_callback_frames: var_maxCallbackFrames,
+            min_queue_in_callback: var_minQueueInCallback,
+            max_producer_gap_us: var_maxProducerGapUs,
+            gaps_over_20ms: var_gapsOver20Ms,
+            steady_underruns: var_steadyUnderruns,
+            steady_min_queue: var_steadyMinQueue,
+            xruns: var_xruns,
+            other_stream_errors: var_otherStreamErrors,
+            gaps_over_40ms: var_gapsOver40Ms,
+            sample_rate: var_sampleRate,
+            channels: var_channels,
         };
     }
 }
@@ -339,9 +393,9 @@ fn pde_ffi_dispatcher_primary_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
         1 => wire__crate__api__rom__init_app_impl(port, ptr, rust_vec_len, data_len),
-        3 => wire__crate__api__prototype__prototype_start_impl(port, ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__prototype__prototype_stop_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__rom__rom_title_impl(port, ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__prototype__prototype_start_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__prototype__prototype_stop_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__rom__rom_title_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -355,7 +409,12 @@ fn pde_ffi_dispatcher_sync_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
         2 => wire__crate__api__prototype__prototype_set_pressed_impl(ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__prototype__prototype_stats_impl(ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__prototype__prototype_set_target_frames_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        5 => wire__crate__api__prototype__prototype_stats_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -370,6 +429,17 @@ impl flutter_rust_bridge::IntoDart for crate::api::prototype::PrototypeStats {
             self.underruns.into_into_dart().into_dart(),
             self.worst_frame_us.into_into_dart().into_dart(),
             self.queued_samples.into_into_dart().into_dart(),
+            self.max_callback_frames.into_into_dart().into_dart(),
+            self.min_queue_in_callback.into_into_dart().into_dart(),
+            self.max_producer_gap_us.into_into_dart().into_dart(),
+            self.gaps_over_20ms.into_into_dart().into_dart(),
+            self.steady_underruns.into_into_dart().into_dart(),
+            self.steady_min_queue.into_into_dart().into_dart(),
+            self.xruns.into_into_dart().into_dart(),
+            self.other_stream_errors.into_into_dart().into_dart(),
+            self.gaps_over_40ms.into_into_dart().into_dart(),
+            self.sample_rate.into_into_dart().into_dart(),
+            self.channels.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -424,6 +494,17 @@ impl SseEncode for crate::api::prototype::PrototypeStats {
         <u64>::sse_encode(self.underruns, serializer);
         <u64>::sse_encode(self.worst_frame_us, serializer);
         <u32>::sse_encode(self.queued_samples, serializer);
+        <u32>::sse_encode(self.max_callback_frames, serializer);
+        <u32>::sse_encode(self.min_queue_in_callback, serializer);
+        <u64>::sse_encode(self.max_producer_gap_us, serializer);
+        <u32>::sse_encode(self.gaps_over_20ms, serializer);
+        <u64>::sse_encode(self.steady_underruns, serializer);
+        <u32>::sse_encode(self.steady_min_queue, serializer);
+        <u32>::sse_encode(self.xruns, serializer);
+        <u32>::sse_encode(self.other_stream_errors, serializer);
+        <u32>::sse_encode(self.gaps_over_40ms, serializer);
+        <u32>::sse_encode(self.sample_rate, serializer);
+        <u32>::sse_encode(self.channels, serializer);
     }
 }
 

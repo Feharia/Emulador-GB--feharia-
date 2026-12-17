@@ -70,7 +70,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -432056453;
+  int get rustContentHash => 1766675729;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -85,6 +85,8 @@ abstract class RustLibApi extends BaseApi {
   Future<void> crateApiRomInitApp();
 
   void crateApiPrototypePrototypeSetPressed({required bool pressed});
+
+  void crateApiPrototypePrototypeSetTargetFrames({required int frames});
 
   Future<PlatformInt64> crateApiPrototypePrototypeStart({
     required PlatformInt64 engineHandle,
@@ -162,6 +164,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  void crateApiPrototypePrototypeSetTargetFrames({required int frames}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(frames, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiPrototypePrototypeSetTargetFramesConstMeta,
+        argValues: [frames],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPrototypePrototypeSetTargetFramesConstMeta =>
+      const TaskConstMeta(
+        debugName: "prototype_set_target_frames",
+        argNames: ["frames"],
+      );
+
+  @override
   Future<PlatformInt64> crateApiPrototypePrototypeStart({
     required PlatformInt64 engineHandle,
   }) {
@@ -173,7 +201,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 4,
             port: port_,
           );
         },
@@ -200,7 +228,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_prototype_stats,
@@ -225,7 +253,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 6,
             port: port_,
           );
         },
@@ -257,7 +285,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 7,
             port: port_,
           );
         },
@@ -311,13 +339,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PrototypeStats dco_decode_prototype_stats(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 15)
+      throw Exception('unexpected arr length: expect 15 but see ${arr.length}');
     return PrototypeStats(
       frames: dco_decode_u_64(arr[0]),
       underruns: dco_decode_u_64(arr[1]),
       worstFrameUs: dco_decode_u_64(arr[2]),
       queuedSamples: dco_decode_u_32(arr[3]),
+      maxCallbackFrames: dco_decode_u_32(arr[4]),
+      minQueueInCallback: dco_decode_u_32(arr[5]),
+      maxProducerGapUs: dco_decode_u_64(arr[6]),
+      gapsOver20Ms: dco_decode_u_32(arr[7]),
+      steadyUnderruns: dco_decode_u_64(arr[8]),
+      steadyMinQueue: dco_decode_u_32(arr[9]),
+      xruns: dco_decode_u_32(arr[10]),
+      otherStreamErrors: dco_decode_u_32(arr[11]),
+      gapsOver40Ms: dco_decode_u_32(arr[12]),
+      sampleRate: dco_decode_u_32(arr[13]),
+      channels: dco_decode_u_32(arr[14]),
     );
   }
 
@@ -385,11 +424,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_underruns = sse_decode_u_64(deserializer);
     var var_worstFrameUs = sse_decode_u_64(deserializer);
     var var_queuedSamples = sse_decode_u_32(deserializer);
+    var var_maxCallbackFrames = sse_decode_u_32(deserializer);
+    var var_minQueueInCallback = sse_decode_u_32(deserializer);
+    var var_maxProducerGapUs = sse_decode_u_64(deserializer);
+    var var_gapsOver20Ms = sse_decode_u_32(deserializer);
+    var var_steadyUnderruns = sse_decode_u_64(deserializer);
+    var var_steadyMinQueue = sse_decode_u_32(deserializer);
+    var var_xruns = sse_decode_u_32(deserializer);
+    var var_otherStreamErrors = sse_decode_u_32(deserializer);
+    var var_gapsOver40Ms = sse_decode_u_32(deserializer);
+    var var_sampleRate = sse_decode_u_32(deserializer);
+    var var_channels = sse_decode_u_32(deserializer);
     return PrototypeStats(
       frames: var_frames,
       underruns: var_underruns,
       worstFrameUs: var_worstFrameUs,
       queuedSamples: var_queuedSamples,
+      maxCallbackFrames: var_maxCallbackFrames,
+      minQueueInCallback: var_minQueueInCallback,
+      maxProducerGapUs: var_maxProducerGapUs,
+      gapsOver20Ms: var_gapsOver20Ms,
+      steadyUnderruns: var_steadyUnderruns,
+      steadyMinQueue: var_steadyMinQueue,
+      xruns: var_xruns,
+      otherStreamErrors: var_otherStreamErrors,
+      gapsOver40Ms: var_gapsOver40Ms,
+      sampleRate: var_sampleRate,
+      channels: var_channels,
     );
   }
 
@@ -472,6 +533,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_64(self.underruns, serializer);
     sse_encode_u_64(self.worstFrameUs, serializer);
     sse_encode_u_32(self.queuedSamples, serializer);
+    sse_encode_u_32(self.maxCallbackFrames, serializer);
+    sse_encode_u_32(self.minQueueInCallback, serializer);
+    sse_encode_u_64(self.maxProducerGapUs, serializer);
+    sse_encode_u_32(self.gapsOver20Ms, serializer);
+    sse_encode_u_64(self.steadyUnderruns, serializer);
+    sse_encode_u_32(self.steadyMinQueue, serializer);
+    sse_encode_u_32(self.xruns, serializer);
+    sse_encode_u_32(self.otherStreamErrors, serializer);
+    sse_encode_u_32(self.gapsOver40Ms, serializer);
+    sse_encode_u_32(self.sampleRate, serializer);
+    sse_encode_u_32(self.channels, serializer);
   }
 
   @protected

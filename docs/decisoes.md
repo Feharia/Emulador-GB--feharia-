@@ -14,4 +14,7 @@ Registro de pontos em que o plano ou o design escolheram algo diferente da fonte
 
 ## Protótipo da fase 1
 
-Nada registrado ainda. O relatório da tarefa 7 registra o que o protótipo mostrar.
+| # | Ponto | O que o plano diz | O que fazemos | Por quê |
+|---|---|---|---|---|
+| P1 | Fila de áudio | Gera um quadro quando a fila tem menos de 3 quadros (~50 ms); fila de 8 quadros. | Alvo de 6 quadros (~100 ms); fila de 11 quadros. | No POCO X7 Pro (Android 16, `cpal`/AAudio, 48 kHz) o alvo de 3 deu estalos: a fila chegou a 65 amostras no callback e houve underruns durante todo o teste. Medido por 30 s cada, depois de 6 s de aquecimento: alvo 3 deu 3 underruns (fila mínima 144); alvo 6 deu 0 (mínima 2.607); alvo 10 deu 0. Sem `xruns` nem outros erros de stream. O produtor teve pausas de no máximo ~25 ms, então a causa é o consumo em rajadas pelo callback, não atraso do produtor. A latência de áudio sobe de ~50 para ~100 ms. |
+| P2 | Tamanho do buffer | Não especifica. | Pede ao `cpal` um buffer fixo de 480 amostras (10 ms), com volta ao padrão se o dispositivo recusar. | O padrão do Android entregou callbacks de até 2.052 amostras (~43 ms), quase o tamanho da fila. No Android a faixa de buffer vem `Unknown`, então o valor é pedido sem checar limites. |

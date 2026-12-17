@@ -19,6 +19,19 @@ pub struct Shared {
     pub underruns: Arc<AtomicU64>,
     pub worst_frame_us: AtomicU64,
     pub queued_samples: AtomicU32,
+    /// Medidas do lado do callback de áudio e do produtor, para achar a causa dos estalos.
+    pub max_callback_frames: AtomicU32,
+    pub min_queue_in_callback: AtomicU32,
+    pub max_producer_gap_us: AtomicU64,
+    pub gaps_over_20ms: AtomicU32,
+    /// Depois de ~5 s de execução: separa a partida do regime.
+    pub steady_underruns: AtomicU64,
+    pub steady_min_queue: AtomicU32,
+    pub xruns: AtomicU32,
+    pub other_stream_errors: AtomicU32,
+    pub gaps_over_40ms: AtomicU32,
+    pub sample_rate: AtomicU32,
+    pub channels: AtomicU32,
 }
 
 struct Running {
@@ -27,6 +40,11 @@ struct Running {
 }
 
 static RUNNING: Mutex<Option<Running>> = Mutex::new(None);
+
+/// Quadros de áudio na fila que disparam a geração de mais um (~16,7 ms cada).
+/// O plano manda 3, mas no POCO X7 Pro isso dá estalos: o Android drena até ~2.300 amostras
+/// de uma vez. Com 6 não houve underruns (docs/decisoes.md, item P1).
+pub static TARGET_FRAMES: AtomicU32 = AtomicU32::new(6);
 
 /// Duração de um quadro do GBA: 280_896 ciclos a 16_777_216 Hz.
 const FRAME_NANOS: u64 = 280_896 * 1_000_000_000 / 16_777_216;
@@ -67,16 +85,35 @@ fn run(video: video::VideoOutput, s: Arc<Shared>) {
     let (mut phase, mut frame) = (0.0f32, 0u64);
     let mut buf: Vec<f32> = Vec::new();
     let mut deadline = Instant::now();
+    let mut last_pass = Instant::now();
+    s.min_queue_in_callback.store(u32::MAX, Relaxed);
+    s.steady_min_queue.store(u32::MAX, Relaxed);
+
+    let target_frames = TARGET_FRAMES.load(Relaxed) as usize;
 
     while !s.stop.load(Relaxed) {
+        let gap = last_pass.elapsed().as_micros() as u64;
+        last_pass = Instant::now();
+        // Só depois de ~5 s: a partida (abrir e iniciar o som) bloqueia por centenas de ms.
+        if frame >= 300 {
+            s.max_producer_gap_us.fetch_max(gap, Relaxed);
+            if gap > 20_000 {
+                s.gaps_over_20ms.fetch_add(1, Relaxed);
+            }
+            if gap > 40_000 {
+                s.gaps_over_40ms.fetch_add(1, Relaxed);
+            }
+        }
         if audio.as_ref().is_some_and(|a| a.lost()) {
             audio = None;
             next_retry = Instant::now() + retry;
             s.queued_samples.store(0, Relaxed);
         }
         if audio.is_none() && Instant::now() >= next_retry {
-            match audio::AudioOutput::open(s.underruns.clone()) {
+            match audio::AudioOutput::open(s.clone()) {
                 Ok(a) => {
+                    // A abertura do dispositivo demora e não conta como atraso do produtor.
+                    last_pass = Instant::now();
                     clock = clock::SampleClock::new(a.rate);
                     audio = Some(a);
                 }
@@ -87,8 +124,8 @@ fn run(video: video::VideoOutput, s: Arc<Shared>) {
         if let Some(a) = audio.as_mut() {
             let queued = a.queued();
             s.queued_samples.store(queued as u32, Relaxed);
-            // Menos de 3 quadros de áudio (~50 ms) na fila: gera mais um. Senão, dorme 1 ms.
-            if queued >= 3 * a.frame_len() {
+            // Menos que o alvo (3 quadros, ~50 ms, no plano) na fila: gera mais um. Senão, dorme 1 ms.
+            if queued >= target_frames * a.frame_len() {
                 a.play();
                 std::thread::sleep(Duration::from_millis(1));
                 continue;
