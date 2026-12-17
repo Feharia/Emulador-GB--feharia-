@@ -1,0 +1,7 @@
+/target
+docs/refs/
+tests/externos/
+*.gb
+*.gbc
+*.gba
+*.sav
