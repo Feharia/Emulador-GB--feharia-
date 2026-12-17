@@ -1,0 +1,5 @@
+target/
+docs/refs/
+tests/externos/
+ROMs/
+assets/bios-gba/bios.bin
