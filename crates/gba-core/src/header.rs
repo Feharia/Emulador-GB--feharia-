@@ -65,10 +65,12 @@ impl Header {
         if rom.len() > MAX_ROM_LEN {
             return Err(HeaderError::TooLarge { len: rom.len() });
         }
+        // GBATEK, "0B2h - Fixed value": deve ser 0x96.
         if rom[0xB2] != 0x96 {
             return Err(HeaderError::MissingFixedByte(rom[0xB2]));
         }
 
+        // GBATEK, "0BDh - Complement check": chk = -(soma de 0A0h..=0BCh) - 0x19.
         let sum = rom[0xA0..=0xBC]
             .iter()
             .fold(0u8, |x, &b| x.wrapping_sub(b))
