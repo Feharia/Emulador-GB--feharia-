@@ -1,6 +1,6 @@
 # Emulador GB / GBC / GBA
 
-Emulador de Game Boy, Game Boy Color e Game Boy Advance para Windows e Android, com biblioteca de jogos. Os núcleos são em Rust e a interface é em Flutter. Projeto pessoal e de portfólio, desenvolvido com o Claude Code.
+Emulador de Game Boy, Game Boy Color e Game Boy Advance para Windows e Android, com biblioteca de jogos. Os núcleos são em Rust e a interface é em Flutter. Projeto pessoal e de portfólio.
 
 > **Situação:** em desenvolvimento inicial. O projeto ainda **não emula jogos**. Hoje ele lê o cabeçalho de ROMs e tem um app Flutter ligado ao Rust.
 
